@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Access Denied - Admin Portal{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-ban me-2"></i>Access Denied
+                </h3>
+            </div>
+            <div class="card-body text-center">
+                <i class="fas fa-exclamation-triangle fa-4x text-danger mb-4"></i>
+                <h4 class="text-danger">Your IP Address is Banned</h4>
+                <p class="lead">Your IP address ({{ ip_address }}) has been banned from accessing this site.</p>
+                
+                {% if reason %}
+                    <div class="alert alert-warning">
+                        <strong>Reason:</strong> {{ reason }}
+                    </div>
+                {% endif %}
+                
+                {% if banned_at %}
+                    <p class="text-muted">
+                        <small>Banned on: {{ banned_at|date:"F d, Y" }}</small>
+                    </p>
+                {% endif %}
+                
+                <hr>
+                
+                <p class="text-muted">
+                    If you believe this is an error, please contact the site administrator.
+                </p>
+                
+                <div class="mt-4">
+                    <a href="mailto:admin@example.com" class="btn btn-outline-primary">
+                        <i class="fas fa-envelope me-2"></i>Contact Administrator
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

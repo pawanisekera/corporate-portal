@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Banned IP Management{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-ban"></i> Banned IP Management</h2>
+                <a href="{% url 'banned_ip_add' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add New Ban
+                </a>
+            </div>
+
+            <!-- Filter Form -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-filter"></i> Filter Bans</h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="scope" class="form-label">Scope</label>
+                            <select name="scope" id="scope" class="form-select">
+                                <option value="">All Scopes</option>
+                                <option value="site" {% if request.GET.scope == 'site' %}selected{% endif %}>Site</option>
+                                <option value="global" {% if request.GET.scope == 'global' %}selected{% endif %}>Global</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="action_blocked" class="form-label">Action Blocked</label>
+                            <select name="action_blocked" id="action_blocked" class="form-select">
+                                <option value="">All Actions</option>
+                                <option value="login" {% if request.GET.action_blocked == 'login' %}selected{% endif %}>Login</option>
+                                <option value="registration" {% if request.GET.action_blocked == 'registration' %}selected{% endif %}>Registration</option>
+                                <option value="full_site" {% if request.GET.action_blocked == 'full_site' %}selected{% endif %}>Full Site</option>
+                                <option value="all" {% if request.GET.action_blocked == 'all' %}selected{% endif %}>All</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="is_active" class="form-label">Status</label>
+                            <select name="is_active" id="is_active" class="form-select">
+                                <option value="">All Status</option>
+                                <option value="1" {% if request.GET.is_active == '1' %}selected{% endif %}>Active</option>
+                                <option value="0" {% if request.GET.is_active == '0' %}selected{% endif %}>Inactive</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-secondary me-2">
+                                <i class="fas fa-search"></i> Filter
+                            </button>
+                            <a href="{% url 'banned_ip_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Clear
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Banned IPs Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-list"></i> Banned IP Addresses</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>IP Address</th>
+                                    <th>Scope</th>
+                                    <th>Action Blocked</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for banned_ip in banned_ips %}
+                                <tr>
+                                    <td>
+                                        <code>{{ banned_ip.ip_address }}</code>
+                                        {% if banned_ip.ip_address == '*' %}
+                                        <span class="badge bg-warning">Wildcard</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if banned_ip.scope == 'global' %}danger{% else %}warning{% endif %}">
+                                            {{ banned_ip.get_scope_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if banned_ip.action_blocked == 'all' %}danger{% elif banned_ip.action_blocked == 'full_site' %}warning{% else %}info{% endif %}">
+                                            {{ banned_ip.get_action_blocked_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="text-truncate d-inline-block" style="max-width: 200px;" title="{{ banned_ip.reason }}">
+                                            {{ banned_ip.reason }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if banned_ip.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                        <span class="badge bg-secondary">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ banned_ip.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'banned_ip_edit' banned_ip.id %}" class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <form method="post" action="{% url 'banned_ip_toggle' banned_ip.id %}" style="display: inline;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-outline-{% if banned_ip.is_active %}warning{% else %}success{% endif %}"
+                                                        onclick="return confirm('Are you sure you want to {% if banned_ip.is_active %}deactivate{% else %}activate{% endif %} this ban?')">
+                                                    <i class="fas fa-{% if banned_ip.is_active %}pause{% else %}play{% endif %}"></i>
+                                                </button>
+                                            </form>
+                                            <form method="post" action="{% url 'banned_ip_delete' banned_ip.id %}" style="display: inline;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                        onclick="return confirm('Are you sure you want to delete this ban?')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center">
+                                        <div class="alert alert-info mb-0">
+                                            <i class="fas fa-info-circle"></i> No banned IP addresses found.
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if banned_ips.has_other_pages %}
+                    <nav aria-label="Banned IP pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if banned_ips.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ banned_ips.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                    <i class="fas fa-chevron-left"></i> Previous
+                                </a>
+                            </li>
+                            {% endif %}
+
+                            {% for num in banned_ips.paginator.page_range %}
+                            {% if banned_ips.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                            {% elif num > banned_ips.number|add:'-3' and num < banned_ips.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                            {% endfor %}
+
+                            {% if banned_ips.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ banned_ips.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                    Next <i class="fas fa-chevron-right"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

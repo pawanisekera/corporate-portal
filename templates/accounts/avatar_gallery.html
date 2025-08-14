@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}Avatar Gallery - Admin Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-images me-2"></i>Avatar Gallery
+                </h3>
+                <p class="text-muted mb-0">Browse available avatars for your profile</p>
+            </div>
+            <div class="card-body">
+                {% if avatar_categories %}
+                    <div class="row">
+                        {% for category, avatars in avatar_categories.items %}
+                            <div class="col-12 mb-4">
+                                <h5 class="text-capitalize mb-3">
+                                    <i class="fas fa-folder me-2"></i>{{ category }} Avatars ({{ avatars|length }})
+                                </h5>
+                                <div class="row">
+                                    {% for avatar in avatars %}
+                                        <div class="col-md-3 col-sm-6 mb-3">
+                                            <div class="card h-100">
+                                                <div class="card-body text-center">
+                                                    <img src="{{ avatar.image.url }}" alt="{{ avatar.name }}" 
+                                                         class="img-fluid rounded-circle mb-2" 
+                                                         style="width: 80px; height: 80px; object-fit: cover;">
+                                                    <h6 class="card-title">{{ avatar.name }}</h6>
+                                                    {% if avatar.is_default %}
+                                                        <span class="badge bg-success">Default</span>
+                                                    {% endif %}
+                                                    <p class="card-text small text-muted">
+                                                        {{ avatar.get_avatar_type_display }} • {{ avatar.category|title }}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-images fa-3x text-muted mb-3"></i>
+                        <h5>No avatars available</h5>
+                        <p class="text-muted">Check back later for new avatars!</p>
+                    </div>
+                {% endif %}
+                
+                <div class="text-center mt-4">
+                    <a href="{% url 'edit_profile' %}" class="btn btn-primary">
+                        <i class="fas fa-user-edit me-2"></i>Change Your Avatar
+                    </a>
+                    <a href="{% url 'user_dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Messages - Admin Portal{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-envelope me-2"></i>Messages
+                </h3>
+            </div>
+            <div class="card-body">
+                {% if messages %}
+                    <div class="list-group">
+                        {% for message in messages %}
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h5 class="mb-1">{{ message.subject }}</h5>
+                                    <small class="text-muted">{{ message.created_at|date:"M d, Y H:i" }}</small>
+                                </div>
+                                <p class="mb-1">{{ message.content }}</p>
+                                <small class="text-muted">
+                                    Type: {{ message.get_message_type_display }}
+                                    {% if not message.is_read %}
+                                        <span class="badge bg-primary ms-2">New</span>
+                                    {% endif %}
+                                </small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">No messages yet.</p>
+                {% endif %}
+                
+                <div class="text-center mt-3">
+                    <a href="{% url 'user_dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 
